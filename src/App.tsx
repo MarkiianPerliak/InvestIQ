@@ -2,8 +2,8 @@ import './App.css'
 import { Suspense } from "react"
 import { lazy } from 'react';
 import { Route, Routes } from "react-router-dom"
-// import { PrivateRoutes } from "./routes/Private";
-// import { RestrictedRoutes } from "./routes/Restricted";
+import { PrivateRoutes } from "./components/routes/Private";
+import { RestrictedRoutes } from "./components/routes/Restricted";
 
 const Registration = lazy(() => import("./components/pages/Registration/Registration"))
 const Dashboard = lazy(() => import("./components/pages/Dashboard/Dashboard"))
@@ -14,9 +14,9 @@ function App() {
     <>
       <Suspense>
       <Routes>
-        <Route path="/" element={<Registration />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/transactions" element={<Transactions />} />
+        <Route path="/" element={<RestrictedRoutes><Registration /></RestrictedRoutes>} />
+        <Route path="/dashboard" element={<PrivateRoutes><Dashboard /></PrivateRoutes>} />
+        <Route path="/transactions" element={<PrivateRoutes><Transactions /></PrivateRoutes>} />
       </Routes>
       </Suspense>
     </>

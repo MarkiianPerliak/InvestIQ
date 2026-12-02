@@ -126,6 +126,11 @@
   height: 16px;
 }
 
+.header__error {
+  color: #b42318;
+  font-size: 12px;
+}
+
 @media (max-width: 768px) {
   .header {
     flex-basis: 56px;

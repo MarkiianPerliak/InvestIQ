@@ -28,7 +28,7 @@ const userSlice = createSlice({
     reducers: {
         setUserAuth: (state, action:PayloadAction<authUser | null>) => {
             state.user = action.payload
-            state.login = true
+            state.login = action.payload !== null
         }
     }
 })

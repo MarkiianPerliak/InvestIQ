@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { logout } from '../../features/auth/auth';
 import style from './Header.module.css';
 
 type Props = {
@@ -6,6 +8,18 @@ type Props = {
 };
 
 export default function Header({ showUser }: Props) {
+  const [signOutError, setSignOutError] = useState('');
+
+  const handleSignOut = async () => {
+    setSignOutError('');
+    try {
+      await logout();
+    } catch (error) {
+      console.error('Failed to sign out:', error);
+      setSignOutError('Could not sign out. Please try again.');
+    }
+  };
+
   return (
     <header className={style.header}>
       <div className={style.header__inner}>
@@ -19,7 +33,12 @@ export default function Header({ showUser }: Props) {
             <span className={style.header__profile} aria-hidden="true">U</span>
             <span className={style.header__username}>User Name</span>
             <span className={style.header__divider} aria-hidden="true" />
-            <Link className={style.header__logout} to="/" aria-label="Вийти">
+            <button
+              className={style.header__logout}
+              type="button"
+              onClick={() => void handleSignOut()}
+              aria-label="Вийти"
+            >
               <span className={style.header__logout_text}>Вийти</span>
               <svg
                 className={style.header__logout_icon}
@@ -35,7 +54,8 @@ export default function Header({ showUser }: Props) {
                   strokeWidth="1.5"
                 />
               </svg>
-            </Link>
+            </button>
+            {signOutError && <span className={style.header__error} role="alert">{signOutError}</span>}
           </div>
         )}
       </div>
