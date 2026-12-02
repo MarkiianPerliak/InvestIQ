@@ -3,8 +3,9 @@ import Header from '../../Header/Header';
 import { Link } from 'react-router-dom';
 import Container from '../../Container/Container';
 import type { newTransaction } from '../../../features/transactions/transaction.types';
-import { createTransaction } from '../../../redux/transactions/transactionsOperations';
+import { createTransaction, getTransactions } from '../../../redux/transactions/transactionsOperations';
 import { useAppDispatch, useAppSelector } from '../../../hooks/hook';
+import { useEffect, useState } from 'react';
 
 type Props = {};
 
@@ -13,16 +14,25 @@ const emptyRows = Array.from({ length: 9 }, (_, index) => index);
 export default function Transactions({ }: Props) {
   const dispatch = useAppDispatch()
   const user = useAppSelector(state => state.user.user?.uid)
+  const [transactionType, setTransactionType] = useState<newTransaction['type']>('expenses')
+
+  useEffect(() => {
+    if (user) {
+      dispatch(getTransactions({id: user}))
+    }
+  }, [])
+
   const handleSubmit = (e:React.SubmitEvent) => {
     e.preventDefault()
+    const data = new FormData(e.target)
+    console.log(data.get("overall"))
 
-    // const overall = e.target.elements.overall.value;
-    // const describtion = e.target.elements.desc.value;
-    const overall = 50;
-    const describtion = "privyt";
+    const overall = Number(data.get("overall"))
+    const describtion = String(data.get("desc"))
     const category = "Other";
     const date = new Date().toDateString();
-    const type = "income";
+    const type = transactionType;
+
 
     const transaction:newTransaction = {
       overall,
@@ -75,18 +85,20 @@ export default function Transactions({ }: Props) {
           <section className={style.transactions__box} aria-label="Транзакції">
             <div className={style.transactions__tabs} role="tablist" aria-label="Тип транзакції">
               <button
-                className={`${style.transactions__tab} ${style.transactions__tab_active}`}
+                className={`${style.transactions__tab} ${transactionType === 'expenses' ? style.transactions__tab_active : ''}`}
                 type="button"
                 role="tab"
-                aria-selected="true"
+                aria-selected={transactionType === 'expenses'}
+                onClick={() => setTransactionType('expenses')}
               >
                 ВИТРАТИ
               </button>
               <button
-                className={style.transactions__tab}
+                className={`${style.transactions__tab} ${transactionType === 'income' ? style.transactions__tab_active : ''}`}
                 type="button"
                 role="tab"
-                aria-selected="false"
+                aria-selected={transactionType === 'income'}
+                onClick={() => setTransactionType('income')}
               >
                 ДОХІД
               </button>

@@ -1,4 +1,4 @@
-import { collection, addDoc } from "firebase/firestore"; 
+import { collection, addDoc, getDoc, getDocs } from "firebase/firestore"; 
 import type { newTransaction, transaction } from "./transactions/transaction.types";
 import { database } from "../firebase/firebase";
 
@@ -15,4 +15,15 @@ export async function addTransaction(id:string, data:newTransaction):Promise<tra
         id: docRef.id,
         ...data
     }
+}
+
+export async function getTransaction({id}:{id:string}):Promise<transaction[]> {
+    const docRef = await getDocs(collection<newTransaction>(database, "users", id, "transactions"))
+    const transactions = docRef.docs.map(transc => {
+        return {...transc.data(), id: transc.id}
+    })
+    return docRef.docs.map((doc): transaction => ({
+        ...doc.data(),
+        id: doc.id,
+    }));
 }
